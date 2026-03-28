@@ -1,6 +1,11 @@
 def bubble_sort(arr):
     """
-    Bubble sort algorithm.
+    Optimized bubble sort algorithm with bidirectional passes (cocktail shaker sort).
+    
+    This implementation improves on the standard bubble sort by:
+    1. Alternating direction (left-to-right then right-to-left)
+    2. Early termination when no swaps occur
+    3. Adaptive shrinking of the range to sort
     
     Args:
         arr: List of comparable elements.
@@ -8,20 +13,43 @@ def bubble_sort(arr):
     Returns:
         Sorted list in ascending order.
     """
-    n = len(arr)
     # Make a copy to avoid modifying the original list
     arr = arr.copy()
+    n = len(arr)
     
-    for i in range(n):
-        # Flag to detect early completion
+    if n <= 1:
+        return arr
+    
+    left = 0
+    right = n - 1
+    swapped = True
+    
+    while swapped:
         swapped = False
-        for j in range(0, n - i - 1):
-            if arr[j] > arr[j + 1]:
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+        
+        # Forward pass (left to right)
+        for i in range(left, right):
+            if arr[i] > arr[i + 1]:
+                arr[i], arr[i + 1] = arr[i + 1], arr[i]
                 swapped = True
-        # If no swaps occurred, array is already sorted
+        
+        # If no swaps, array is sorted
         if not swapped:
             break
+        
+        # Move right boundary leftward
+        right -= 1
+        swapped = False
+        
+        # Backward pass (right to left)
+        for i in range(right, left, -1):
+            if arr[i - 1] > arr[i]:
+                arr[i - 1], arr[i] = arr[i], arr[i - 1]
+                swapped = True
+        
+        # Move left boundary rightward
+        left += 1
+    
     return arr
 
 
